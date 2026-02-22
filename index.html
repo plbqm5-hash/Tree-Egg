@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tree Tummy Trouble</title>
+  <style>
+    :root {
+      --bg1: #f3ffe8;
+      --bg2: #d8f3dc;
+      --card: #ffffffee;
+      --text: #1b4332;
+      --accent: #2d6a4f;
+      --good: #2a9d8f;
+      --warn: #f4a261;
+      --bad: #e63946;
+      --meter-bg: #d7e9d2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      color: var(--text);
+      padding: 1rem;
+    }
+
+    .game {
+      width: min(900px, 100%);
+      background: var(--card);
+      border: 2px solid #95d5b2;
+      border-radius: 18px;
+      box-shadow: 0 14px 30px #1b43321f;
+      overflow: hidden;
+    }
+
+    .top {
+      padding: 1rem 1.1rem;
+      display: grid;
+      gap: .8rem;
+      border-bottom: 1px solid #95d5b2;
+      background: linear-gradient(120deg, #f8fff2, #ecfff5);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+      letter-spacing: .4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: .6rem;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .meter-wrap {
+      display: grid;
+      gap: .55rem;
+    }
+
+    .meter-row {
+      display: grid;
+      grid-template-columns: 105px 1fr 46px;
+      align-items: center;
+      gap: .5rem;
+      font-size: .92rem;
+    }
+
+    .meter {
+      height: 12px;
+      background: var(--meter-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #c7ddbf;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0;
+      transition: width .2s linear;
+    }
+
+    .good { background: linear-gradient(90deg, #2a9d8f, #34c3b2); }
+    .bad { background: linear-gradient(90deg, #e76f51, #e63946); }
+    .warn { background: linear-gradient(90deg, #e9c46a, #f4a261); }
+
+    .middle {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr;
+      padding: 1rem;
+    }
+
+    .tree-zone {
+      border: 1px dashed #95d5b2;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f7fff5, #ebfce8);
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tree {
+      text-align: center;
+      transform-origin: center bottom;
+      animation: idle 2.4s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes idle {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(1deg); }
+    }
+
+    .face {
+      font-size: clamp(2.5rem, 7vw, 3.6rem);
+      line-height: 1;
+      margin-bottom: .5rem;
+      min-height: 1.1em;
+    }
+
+    .body {
+      font-size: clamp(3.3rem, 10vw, 5.4rem);
+      filter: drop-shadow(0 6px 5px #00000015);
+    }
+
+    .bubble {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      border: 1px solid #b7dbbe;
+      padding: .45rem .7rem;
+      border-radius: 999px;
+      font-size: .9rem;
+      box-shadow: 0 4px 8px #00000012;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+    }
+
+    .bubble.show { opacity: 1; }
+
+    .controls {
+      display: grid;
+      gap: .65rem;
+      grid-template-columns: repeat(2, minmax(130px, 1fr));
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: .75rem .9rem;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform .08s ease, filter .18s ease;
+    }
+
+    button:active { transform: translateY(1px) scale(.99); }
+    button:disabled { cursor: not-allowed; filter: grayscale(.4) opacity(.6); }
+
+    .egg { background: #d66a5a; }
+    .pepsi { background: #1f4ea6; }
+    .water { background: #00a6fb; }
+    .restart { background: var(--accent); }
+
+    .opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      align-items: center;
+      font-size: .9rem;
+      padding: .3rem 0;
+    }
+
+    .opts label {
+      display: inline-flex;
+      gap: .35rem;
+      align-items: center;
+      background: #effaf1;
+      border: 1px solid #cdeacf;
+      padding: .35rem .55rem;
+      border-radius: 9px;
+    }
+
+    .log {
+      font-size: .9rem;
+      min-height: 1.2em;
+      font-weight: 700;
+    }
+
+    .danger { color: var(--bad); }
+    .ok { color: var(--good); }
+
+    .footer {
+      border-top: 1px solid #95d5b2;
+      padding: .8rem 1rem;
+      font-size: .85rem;
+      background: #f4fff4;
+      color: #2f5d42;
+    }
+
+    @media (max-width: 600px) {
+      .meter-row {
+        grid-template-columns: 88px 1fr 40px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <section class="top">
+      <h1>Tree Tummy Trouble: Eggs vs Pepsi</h1>
+      <div class="stats">
+        <div>Score: <span id="score">0</span></div>
+        <div>Best: <span id="best">0</span></div>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <strong>Happiness</strong>
+          <div class="meter"><div id="hFill" class="fill good"></div></div>
+          <span id="hVal">0</span>
+        </div>
+
+        <div class="meter-row">
+          <strong>Sickness</strong>
+          <div class="meter"><div id="sFill" class="fill bad"></div></div>
+          <span id="sVal">0</span>
+        </div>
+
+        <div class="meter-row">
+          <strong>Pressure</strong>
+          <div class="meter"><div id="pFill" class="fill warn"></div></div>
+          <span id="pVal">0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="middle">
+      <div class="tree-zone">
+        <div id="bubble" class="bubble" aria-live="polite"></div>
+        <div id="tree" class="tree" aria-label="Tree character">
+          <div id="face" class="face">:)</div>
+          <div class="body">🌳</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="eggBtn" class="egg">Feed Deviled Egg</button>
+        <button id="pepsiBtn" class="pepsi">Feed Pepsi</button>
+        <button id="waterBtn" class="water">Give Water (rare)</button>
+        <button id="restartBtn" class="restart">Restart</button>
+      </div>
+
+      <div class="opts">
+        <label><input id="eventsToggle" type="checkbox" checked /> Random events</label>
+        <label><input id="challengeToggle" type="checkbox" /> Challenge mode</label>
+      </div>
+
+      <div id="log" class="log">Keep the tree happy and not too full.</div>
+    </section>
+
+    <section class="footer">
+      Lose condition: if sickness or pressure reaches 100, the tree pukes and the run ends.
+    </section>
+  </main>
+
+  <script>
+    const max = 100;
+
+    const state = {
+      happiness: 56,
+      sickness: 16,
+      pressure: 10,
+      score: 0,
+      over: false,
+      pepsiStreak: 0,
+      waterCharges: 2,
+      tick: 0,
+      eventsOn: true,
+      challengeOn: false
+    };
+
+    const el = {
+      hFill: document.getElementById('hFill'),
+      sFill: document.getElementById('sFill'),
+      pFill: document.getElementById('pFill'),
+      hVal: document.getElementById('hVal'),
+      sVal: document.getElementById('sVal'),
+      pVal: document.getElementById('pVal'),
+      score: document.getElementById('score'),
+      best: document.getElementById('best'),
+      face: document.getElementById('face'),
+      log: document.getElementById('log'),
+      bubble: document.getElementById('bubble'),
+      eggBtn: document.getElementById('eggBtn'),
+      pepsiBtn: document.getElementById('pepsiBtn'),
+      waterBtn: document.getElementById('waterBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      eventsToggle: document.getElementById('eventsToggle'),
+      challengeToggle: document.getElementById('challengeToggle')
+    };
+
+    const bestKey = 'tree_tummy_best';
+    const savedBest = Number(localStorage.getItem(bestKey) || 0);
+    let best = Number.isFinite(savedBest) ? savedBest : 0;
+    el.best.textContent = best;
+
+    function clamp(n, lo = 0, hi = max) {
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    function setLog(msg, kind = '') {
+      el.log.className = `log ${kind}`.trim();
+      el.log.textContent = msg;
+    }
+
+    function bubble(msg) {
+      el.bubble.textContent = msg;
+      el.bubble.classList.add('show');
+      clearTimeout(bubble.timer);
+      bubble.timer = setTimeout(() => el.bubble.classList.remove('show'), 1100);
+    }
+
+    function render() {
+      el.hVal.textContent = Math.round(state.happiness);
+      el.sVal.textContent = Math.round(state.sickness);
+      el.pVal.textContent = Math.round(state.pressure);
+      el.score.textContent = Math.round(state.score);
+
+      el.hFill.style.width = `${state.happiness}%`;
+      el.sFill.style.width = `${state.sickness}%`;
+      el.pFill.style.width = `${state.pressure}%`;
+
+      if (state.over) {
+        el.face.textContent = '🤮';
+      } else if (state.sickness > 80 || state.pressure > 80) {
+        el.face.textContent = 'x_x';
+      } else if (state.happiness > 75 && state.sickness < 35) {
+        el.face.textContent = '^_^';
+      } else if (state.sickness > 55) {
+        el.face.textContent = '._.';
+      } else if (state.happiness < 30) {
+        el.face.textContent = ':(';
+      } else {
+        el.face.textContent = ':)';
+      }
+
+      el.waterBtn.textContent = `Give Water (${state.waterCharges})`;
+      el.eggBtn.disabled = state.over;
+      el.pepsiBtn.disabled = state.over;
+      el.waterBtn.disabled = state.over || state.waterCharges <= 0;
+    }
+
+    function maybeOver() {
+      if (state.sickness >= max || state.pressure >= max) {
+        state.over = true;
+        setLog('The tree puked. Game over.', 'danger');
+        bubble('BLEEEH!');
+
+        if (state.score > best) {
+          best = Math.round(state.score);
+          localStorage.setItem(bestKey, String(best));
+          el.best.textContent = best;
+        }
+        render();
+        return true;
+      }
+      return false;
+    }
+
+    function feedEgg() {
+      if (state.over) return;
+      const c = state.challengeOn ? 1.25 : 1;
+      state.happiness = clamp(state.happiness - (6 * c));
+      state.sickness = clamp(state.sickness + (16 * c));
+      state.pressure = clamp(state.pressure + (13 * c));
+      state.score += 4;
+      state.pepsiStreak = 0;
+      setLog('Deviled egg fed: the tree looks woozy.', 'danger');
+      bubble('No more eggs...');
+      if (!maybeOver()) render();
+    }
+
+    function feedPepsi() {
+      if (state.over) return;
+      const c = state.challengeOn ? 1.2 : 1;
+      state.happiness = clamp(state.happiness + (12 * c));
+      state.sickness = clamp(state.sickness - (10 * c));
+      state.pressure = clamp(state.pressure + (7 * c));
+      state.score += 7;
+      state.pepsiStreak += 1;
+
+      if (state.pepsiStreak >= 3) {
+        state.pressure = clamp(state.pressure + 8);
+        setLog('Too much Pepsi in a row increased pressure!', 'danger');
+        bubble('BURP!');
+      } else {
+        setLog('Pepsi helped. The tree smiles.', 'ok');
+        bubble('Fizz feels good!');
+      }
+
+      if (!maybeOver()) render();
+    }
+
+    function giveWater() {
+      if (state.over || state.waterCharges <= 0) return;
+      state.waterCharges -= 1;
+      state.sickness = clamp(state.sickness - 20);
+      state.pressure = clamp(state.pressure - 22);
+      state.happiness = clamp(state.happiness + 4);
+      state.score += 5;
+      state.pepsiStreak = 0;
+      setLog('Water calmed the stomach.', 'ok');
+      bubble('Ahhhh...');
+      if (!maybeOver()) render();
+    }
+
+    function passiveTick() {
+      if (state.over) return;
+
+      const c = state.challengeOn ? 1.2 : 1;
+      state.tick += 1;
+      state.happiness = clamp(state.happiness - (1.3 * c));
+      state.sickness = clamp(state.sickness + (0.85 * c));
+      state.pressure = clamp(state.pressure + (0.55 * c));
+      state.score += 1;
+
+      if (state.eventsOn && state.tick % 9 === 0) {
+        const roll = Math.random();
+        if (roll < 0.34) {
+          state.sickness = clamp(state.sickness + 10);
+          state.pressure = clamp(state.pressure + 6);
+          setLog('Bird dropped mystery crumbs. Not good.', 'danger');
+          bubble('Uh oh...');
+        } else if (roll < 0.67) {
+          state.happiness = clamp(state.happiness + 9);
+          state.sickness = clamp(state.sickness - 5);
+          setLog('Cool breeze cheered up the tree.', 'ok');
+          bubble('Nice weather!');
+        } else {
+          state.waterCharges += 1;
+          setLog('Rainfall granted +1 water.', 'ok');
+          bubble('Rain bonus!');
+        }
+      }
+
+      if (!maybeOver()) {
+        if (state.happiness <= 0) {
+          state.over = true;
+          setLog('The tree became too sad to continue. Game over.', 'danger');
+          bubble('...');
+          if (state.score > best) {
+            best = Math.round(state.score);
+            localStorage.setItem(bestKey, String(best));
+            el.best.textContent = best;
+          }
+        }
+        render();
+      }
+    }
+
+    function reset() {
+      state.happiness = 56;
+      state.sickness = 16;
+      state.pressure = 10;
+      state.score = 0;
+      state.over = false;
+      state.pepsiStreak = 0;
+      state.waterCharges = 2;
+      state.tick = 0;
+      state.eventsOn = el.eventsToggle.checked;
+      state.challengeOn = el.challengeToggle.checked;
+
+      setLog(
+        state.challengeOn
+          ? 'Challenge mode on: stats get worse faster.'
+          : 'New run started. Keep a healthy balance.'
+      );
+
+      bubble('Let us begin!');
+      render();
+    }
+
+    el.eggBtn.addEventListener('click', feedEgg);
+    el.pepsiBtn.addEventListener('click', feedPepsi);
+    el.waterBtn.addEventListener('click', giveWater);
+    el.restartBtn.addEventListener('click', reset);
+
+    el.eventsToggle.addEventListener('change', () => {
+      state.eventsOn = el.eventsToggle.checked;
+      setLog(state.eventsOn ? 'Random events enabled.' : 'Random events disabled.');
+    });
+
+    el.challengeToggle.addEventListener('change', () => {
+      state.challengeOn = el.challengeToggle.checked;
+      setLog(state.challengeOn ? 'Challenge mode armed. Press Restart to apply.' : 'Challenge mode off. Press Restart to apply.');
+    });
+
+    reset();
+    setInterval(passiveTick, 1200);
+  </script>
+</body>
+</html>
